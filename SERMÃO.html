@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SermãoHelper Pro</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --primary: #3a5a78;
+      --secondary: #d4a017;
+      --accent: #8b0000;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --font-serif: 'Georgia', serif;
+      --font-sans: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: var(--font-sans);
+      background-color: #f5f5f5;
+      color: var(--dark);
+      line-height: 1.6;
+    }
+    
+    .app-container {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      min-height: 100vh;
+    }
+    
+    .sidebar {
+      background: linear-gradient(135deg, var(--primary), #2c3e50);
+      color: white;
+      padding: 1.5rem;
+      position: relative;
+      overflow-y: auto;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 2rem;
+      font-family: var(--font-serif);
+    }
+    
+    .logo i {
+      color: var(--secondary);
+      font-size: 1.8rem;
+    }
+    
+    .editor-container {
+      padding: 2rem;
+      max-width: 1000px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+    
+    .btn-primary {
+      background-color: var(--secondary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background-color: #c19116;
+      transform: translateY(-2px);
+    }
+    
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--secondary);
+      color: var(--secondary);
+    }
+    
+    .btn-danger {
+      background-color: #dc3545;
+      color: white;
+    }
+    
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    
+    input, textarea, select {
+      width: 100%;
+      padding: 0.8rem;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      transition: border 0.3s;
+    }
+    
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--secondary);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.2);
+    }
+    
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+    
+    .sermon-section {
+      border-left: 4px solid var(--secondary);
+      padding-left: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+    
+    .section-title {
+      font-family: var(--font-serif);
+      color: var(--accent);
+    }
+    
+    .sermon-list {
+      list-style: none;
+      margin-top: 1.5rem;
+    }
+    
+    .sermon-item {
+      padding: 1rem;
+      border-radius: 6px;
+      margin-bottom: 0.8rem;
+      background: rgba(255, 255, 255, 0.1);
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    
+    .sermon-item:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateX(5px);
+    }
+    
+    .sermon-item.active {
+      background: rgba(212, 160, 23, 0.2);
+      border-left: 3px solid var(--secondary);
+    }
+    
+    .sermon-meta {
+      display: flex;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 0.5rem;
+    }
+    
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+    
+    @media (max-width: 992px) {
+      .app-container {
+        grid-template-columns: 1fr;
+      }
+      
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: -100%;
+        width: 80%;
+        height: 100vh;
+        z-index: 100;
+        transition: left 0.3s;
+      }
+      
+      .sidebar.open {
+        left: 0;
+      }
+      
+      .editor-container {
+        padding: 1rem;
+      }
+    }
+    
+    .mobile-menu-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background: var(--secondary);
+      color: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 90;
+      box-shadow: var(--shadow);
+    }
+    
+    @media (max-width: 992px) {
+      .mobile-menu-btn {
+        display: flex;
+      }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.5s ease-out;
+    }
+    
+    /* Estilos para a visualização de impressão */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-area, #printable-area * {
+        visibility: visible;
+      }
+      #printable-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 20px;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+    
+    /* Estilos específicos para o PDF */
+    .pdf-template {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      padding: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .pdf-header {
+      text-align: center;
+      margin-bottom: 30px;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 20px;
+    }
+    .pdf-title {
+      font-size: 24px;
+      color: var(--primary);
+      margin-bottom: 5px;
+    }
+    .pdf-subtitle {
+      font-size: 16px;
+      color: #666;
+    }
+    .pdf-section {
+      margin-bottom: 25px;
+    }
+    .pdf-section-title {
+      font-size: 18px;
+      color: var(--accent);
+      border-bottom: 1px solid #eee;
+      padding-bottom: 5px;
+      margin-bottom: 15px;
+    }
+    .pdf-point-title {
+      font-weight: bold;
+      margin: 15px 0 8px 0;
+    }
+    .pdf-footer {
+      margin-top: 40px;
+      font-size: 12px;
+      color: #999;
+      text-align: center;
+      border-top: 1px solid #eee;
+      padding-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-menu-btn no-print" id="mobileMenuBtn">
+    <i class="fas fa-bars"></i>
+  </div>
+  
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar no-print" id="sidebar">
+      <div class="logo">
+        <i class="fas fa-bible"></i>
+        <h1>SermãoHelper Pro</h1>
+      </div>
+      
+      <button class="btn btn-primary" id="newSermon">
+        <i class="fas fa-plus"></i> Novo Sermão
+      </button>
+      
+      <div class="search-box" style="margin: 1.5rem 0;">
+        <input type="text" placeholder="Buscar sermões..." id="searchInput" style="width: 100%;">
+      </div>
+      
+      <h3 style="margin-bottom: 1rem; color: var(--secondary);">Meus Sermões</h3>
+      <ul class="sermon-list" id="sermonList">
+        <!-- Sermões serão carregados aqui via JavaScript -->
+      </ul>
+    </aside>
+    
+    <!-- Editor Principal -->
+    <main class="editor-container">
+      <div id="emptyState" class="card" style="text-align: center; padding: 3rem;">
+        <i class="fas fa-bible" style="font-size: 3rem; color: var(--secondary); margin-bottom: 1rem;"></i>
+        <h2 style="color: var(--primary);">Bem-vindo ao SermãoHelper Pro</h2>
+        <p style="margin: 1rem 0 2rem; color: var(--dark);">Selecione um sermão existente ou crie um novo para começar</p>
+        <button class="btn btn-primary" id="startNewSermon">
+          <i class="fas fa-plus"></i> Criar Novo Sermão
+        </button>
+      </div>
+      
+      <div id="editorContent" style="display: none;">
+        <div class="toolbar no-print">
+          <button class="btn btn-primary" id="saveSermon">
+            <i class="fas fa-save"></i> Salvar
+          </button>
+          <button class="btn btn-outline" id="exportPdf">
+            <i class="fas fa-file-pdf"></i> Exportar PDF
+          </button>
+          <button class="btn btn-outline" id="printSermon">
+            <i class="fas fa-print"></i> Imprimir
+          </button>
+          <button class="btn btn-outline" id="exportWord">
+            <i class="fas fa-file-word"></i> Exportar Word
+          </button>
+          <button class="btn btn-danger" id="deleteSermon" style="margin-left: auto;">
+            <i class="fas fa-trash"></i> Excluir
+          </button>
+        </div>
+        
+        <form id="sermonForm">
+          <div class="card">
+            <div class="form-group">
+              <label for="title">Título do Sermão</label>
+              <input type="text" id="title" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="theme">Tema Principal</label>
+              <input type="text" id="theme" list="themes" required>
+              <datalist id="themes">
+                <option value="Fé">
+                <option value="Amor">
+                <option value="Esperança">
+                <option value="Perdão">
+                <option value="Salvação">
+                <option value="Santidade">
+                <option value="Oração">
+                <option value="Evangelismo">
+              </datalist>
+            </div>
+            
+            <div class="form-group">
+              <label for="bibleText">Texto Bíblico Base</label>
+              <div style="display: grid; grid-template-columns: 1fr auto auto; gap: 10px;">
+                <select id="bibleBook" required>
+                  <option value="">Selecione o livro</option>
+                  <!-- Livros serão preenchidos via JavaScript -->
+                </select>
+                <input type="number" id="bibleChapter" placeholder="Cap." min="1" required>
+                <input type="number" id="bibleVerse" placeholder="V." min="1" required>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Seção: Introdução -->
+          <div class="card sermon-section">
+            <div class="section-header">
+              <h3 class="section-title"><i class="fas fa-flag"></i> Introdução</h3>
+            </div>
+            <div class="form-group">
+              <label for="introduction">Desenvolva a introdução do sermão</label>
+              <textarea id="introduction" placeholder="Ex: Hoje vamos refletir sobre..."></textarea>
+            </div>
+          </div>
+          
+          <!-- Seção: Pontos Principais -->
+          <div class="card sermon-section">
+            <div class="section-header">
+              <h3 class="section-title"><i class="fas fa-list-ol"></i> Pontos Principais</h3>
+              <button type="button" class="btn btn-outline" id="addPoint">
+                <i class="fas fa-plus"></i> Adicionar Ponto
+              </button>
+            </div>
+            
+            <div id="sermonPoints">
+              <!-- Pontos serão adicionados dinamicamente -->
+            </div>
+          </div>
+          
+          <!-- Seção: Conclusão -->
+          <div class="card sermon-section">
+            <div class="section-header">
+              <h3 class="section-title"><i class="fas fa-flag-checkered"></i> Conclusão</h3>
+            </div>
+            <div class="form-group">
+              <label for="conclusion">Desenvolva a conclusão do sermão</label>
+              <textarea id="conclusion" placeholder="Ex: Portanto, irmãos, devemos..."></textarea>
+            </div>
+          </div>
+          
+          <!-- Seção: Notas Adicionais -->
+          <div class="card">
+            <div class="form-group">
+              <label for="notes"><i class="fas fa-sticky-note"></i> Notas Adicionais</label>
+              <textarea id="notes" placeholder="Anotações, referências cruzadas, etc."></textarea>
+            </div>
+          </div>
+        </form>
+        
+        <!-- Área oculta para geração de PDF/Impressão -->
+        <div id="printable-area" style="display: none;"></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // DOM Elements
+    const sermonForm = document.getElementById('sermonForm');
+    const sermonList = document.getElementById('sermonList');
+    const newSermonBtn = document.getElementById('newSermon');
+    const startNewSermonBtn = document.getElementById('startNewSermon');
+    const saveSermonBtn = document.getElementById('saveSermon');
+    const deleteSermonBtn = document.getElementById('deleteSermon');
+    const addPointBtn = document.getElementById('addPoint');
+    const sermonPointsContainer = document.getElementById('sermonPoints');
+    const emptyState = document.getElementById('emptyState');
+    const editorContent = document.getElementById('editorContent');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const sidebar = document.getElementById('sidebar');
+    const searchInput = document.getElementById('searchInput');
+    const exportPdfBtn = document.getElementById('exportPdf');
+    const printSermonBtn = document.getElementById('printSermon');
+    const exportWordBtn = document.getElementById('exportWord');
+    const printableArea = document.getElementById('printable-area');
+    const bibleBookSelect = document.getElementById('bibleBook');
+    
+    // Variáveis de estado
+    let currentSermonId = null;
+    let pointCounter = 0;
+    
+    // Lista completa dos 66 livros da Bíblia
+    const bibleBooks = [
+      // Antigo Testamento (39 livros)
+      "Gênesis", "Êxodo", "Levítico", "Números", "Deuteronômio",
+      "Josué", "Juízes", "Rute", "1 Samuel", "2 Samuel",
+      "1 Reis", "2 Reis", "1 Crônicas", "2 Crônicas", "Esdras",
+      "Neemias", "Ester", "Jó", "Salmos", "Provérbios",
+      "Eclesiastes", "Cânticos", "Isaías", "Jeremias", "Lamentações",
+      "Ezequiel", "Daniel", "Oséias", "Joel", "Amós",
+      "Obadias", "Jonas", "Miquéias", "Naum", "Habacuque",
+      "Sofonias", "Ageu", "Zacarias", "Malaquias",
+      
+      // Novo Testamento (27 livros)
+      "Mateus", "Marcos", "Lucas", "João", "Atos",
+      "Romanos", "1 Coríntios", "2 Coríntios", "Gálatas", "Efésios",
+      "Filipenses", "Colossenses", "1 Tessalonicenses", "2 Tessalonicenses", "1 Timóteo",
+      "2 Timóteo", "Tito", "Filemom", "Hebreus", "Tiago",
+      "1 Pedro", "2 Pedro", "1 João", "2 João", "3 João",
+      "Judas", "Apocalipse"
+    ];
+    
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', () => {
+      populateBibleBooks();
+      loadSermons();
+      addPointToForm('', ''); // Ponto inicial
+      
+      // Adicionar exemplo inicial se não houver sermões
+      if (localStorage.length === 0) {
+        addExampleSermon();
+      }
+    });
+    
+    // Preencher dropdown de livros da Bíblia
+    function populateBibleBooks() {
+      bibleBooks.forEach(book => {
+        const option = document.createElement('option');
+        option.value = book;
+        option.textContent = book;
+        bibleBookSelect.appendChild(option);
+      });
+    }
+    
+    // Carregar sermões salvos
+    function loadSermons(searchTerm = '') {
+      sermonList.innerHTML = '';
+      const sermons = [];
+      
+      // Coletar todos os sermões do localStorage
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key.startsWith('sermon_')) {
+          const sermon = JSON.parse(localStorage.getItem(key));
+          sermon.id = key;
+          sermons.push(sermon);
+        }
+      }
+      
+      // Ordenar por data (mais recente primeiro)
+      sermons.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      
+      // Filtrar se houver termo de busca
+      const filteredSermons = searchTerm 
+        ? sermons.filter(sermon => 
+            sermon.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+            sermon.theme.toLowerCase().includes(searchTerm.toLowerCase()))
+        : sermons;
+      
+      // Exibir na lista
+      if (filteredSermons.length === 0) {
+        const li = document.createElement('li');
+        li.textContent = searchTerm ? 'Nenhum sermão encontrado' : 'Nenhum sermão salvo ainda';
+        li.style.padding = '1rem';
+        li.style.textAlign = 'center';
+        li.style.color = 'rgba(255, 255, 255, 0.7)';
+        sermonList.appendChild(li);
+      } else {
+        filteredSermons.forEach(sermon => {
+          const li = document.createElement('li');
+          li.className = 'sermon-item';
+          if (currentSermonId === sermon.id) li.classList.add('active');
+          
+          li.innerHTML = `
+            <h4>${sermon.title}</h4>
+            <div class="sermon-meta">
+              <span><i class="fas fa-tag"></i> ${sermon.theme}</span>
+              <span><i class="fas fa-calendar-alt"></i> ${new Date(sermon.createdAt).toLocaleDateString()}</span>
+            </div>
+          `;
+          
+          li.addEventListener('click', () => loadSermonIntoForm(sermon.id, sermon));
+          sermonList.appendChild(li);
+        });
+      }
+    }
+    
+    // Carregar sermão no formulário
+    function loadSermonIntoForm(id, sermon) {
+      currentSermonId = id;
+      
+      // Preencher campos básicos
+      document.getElementById('title').value = sermon.title;
+      document.getElementById('theme').value = sermon.theme;
+      document.getElementById('notes').value = sermon.notes || '';
+      
+      // Preencher texto bíblico
+      if (sermon.bibleText) {
+        const [book, chapterVerse] = sermon.bibleText.split(' ');
+        const [chapter, verse] = chapterVerse.split(':');
+        
+        document.getElementById('bibleBook').value = book;
+        document.getElementById('bibleChapter').value = chapter;
+        document.getElementById('bibleVerse').value = verse;
+      }
+      
+      // Preencher seções
+      document.getElementById('introduction').value = sermon.introduction || '';
+      document.getElementById('conclusion').value = sermon.conclusion || '';
+      
+      // Preencher pontos
+      sermonPointsContainer.innerHTML = '';
+      pointCounter = 0;
+      
+      if (sermon.points && sermon.points.length > 0) {
+        sermon.points.forEach((point, index) => {
+          addPointToForm(point.title, point.content);
+        });
+      } else {
+        // Adicionar um ponto vazio se não houver pontos
+        addPointToForm('', '');
+      }
+      
+      // Mostrar editor e esconder empty state
+      emptyState.style.display = 'none';
+      editorContent.style.display = 'block';
+      
+      // Atualizar lista para destacar o sermão selecionado
+      loadSermons();
+      
+      // Fechar menu mobile se estiver aberto
+      if (window.innerWidth <= 992) {
+        sidebar.classList.remove('open');
+      }
+    }
+    
+    // Adicionar novo ponto ao formulário
+    function addPointToForm(title = '', content = '') {
+      pointCounter++;
+      const pointId = pointCounter;
+      
+      const pointDiv = document.createElement('div');
+      pointDiv.className = 'point-item fade-in';
+      pointDiv.dataset.point = pointId;
+      
+      pointDiv.innerHTML = `
+        <div class="form-group">
+          <label for="pointTitle${pointId}">Ponto ${pointId}</label>
+          <input type="text" id="pointTitle${pointId}" placeholder="Título do ponto" 
+                 class="point-title" value="${title}">
+        </div>
+        <div class="form-group">
+          <textarea id="pointContent${pointId}" placeholder="Desenvolva este ponto" 
+                    class="point-content">${content}</textarea>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm remove-point" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">
+          <i class="fas fa-times"></i> Remover
+        </button>
+      `;
+      
+      sermonPointsContainer.appendChild(pointDiv);
+      
+      // Adicionar evento de remoção
+      pointDiv.querySelector('.remove-point').addEventListener('click', () => {
+        pointDiv.remove();
+        renumberPoints();
+      });
+    }
+    
+    // Renumerar pontos após remoção
+    function renumberPoints() {
+      const points = sermonPointsContainer.querySelectorAll('.point-item');
+      pointCounter = 0;
+      
+      points.forEach((point, index) => {
+        pointCounter++;
+        point.dataset.point = pointCounter;
+        point.querySelector('label').textContent = `Ponto ${pointCounter}`;
+      });
+    }
+    
+    // Salvar sermão
+    function saveSermon() {
+      if (!sermonForm.checkValidity()) {
+        alert('Por favor, preencha pelo menos o título, tema e texto bíblico');
+        return;
+      }
+      
+      // Coletar pontos
+      const points = [];
+      const pointElements = sermonPointsContainer.querySelectorAll('.point-item');
+      
+      pointElements.forEach(point => {
+        const pointId = point.dataset.point;
+        const title = point.querySelector('.point-title').value;
+        const content = point.querySelector('.point-content').value;
+        
+        if (title || content) {
+          points.push({
+            title,
+            content
+          });
+        }
+      });
+      
+      // Criar objeto do sermão
+      const sermon = {
+        title: document.getElementById('title').value,
+        theme: document.getElementById('theme').value,
+        bibleText: `${document.getElementById('bibleBook').value} ${document.getElementById('bibleChapter').value}:${document.getElementById('bibleVerse').value}`,
+        introduction: document.getElementById('introduction').value,
+        points,
+        conclusion: document.getElementById('conclusion').value,
+        notes: document.getElementById('notes').value,
+        createdAt: currentSermonId ? JSON.parse(localStorage.getItem(currentSermonId)).createdAt : new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      
+      // Salvar no localStorage
+      const id = currentSermonId || `sermon_${Date.now()}`;
+      localStorage.setItem(id, JSON.stringify(sermon));
+      
+      // Feedback visual
+      saveSermonBtn.innerHTML = '<i class="fas fa-check"></i> Salvo!';
+      setTimeout(() => {
+        saveSermonBtn.innerHTML = '<i class="fas fa-save"></i> Salvar';
+      }, 2000);
+      
+      // Recarregar lista
+      currentSermonId = id;
+      loadSermons();
+    }
+    
+    // Deletar sermão
+    function deleteSermon() {
+      if (!currentSermonId || !confirm('Tem certeza que deseja excluir este sermão permanentemente?')) {
+        return;
+      }
+      
+      localStorage.removeItem(currentSermonId);
+      currentSermonId = null;
+      
+      // Resetar formulário
+      sermonForm.reset();
+      sermonPointsContainer.innerHTML = '';
+      pointCounter = 0;
+      addPointToForm('', '');
+      
+      // Mostrar empty state
+      editorContent.style.display = 'none';
+      emptyState.style.display = 'block';
+      
+      // Recarregar lista
+      loadSermons();
+    }
+    
+    // Novo sermão
+    function newSermon() {
+      currentSermonId = null;
+      
+      // Resetar formulário
+      sermonForm.reset();
+      sermonPointsContainer.innerHTML = '';
+      pointCounter = 0;
+      addPointToForm('', '');
+      
+      // Mostrar editor
+      emptyState.style.display = 'none';
+      editorContent.style.display = 'block';
+      
+      // Focar no título
+      document.getElementById('title').focus();
+    }
+    
+    // Exportar para PDF
+    function exportToPdf() {
+      // Criar conteúdo para o PDF
+      const content = generatePrintableContent();
+      printableArea.innerHTML = content;
+      
+      // Configurações do PDF
+      const opt = {
+        margin: 10,
+        filename: `Sermão_${document.getElementById('title').value}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { 
+          scale: 2,
+          logging: false,
+          useCORS: true,
+          letterRendering: true
+        },
+        jsPDF: { 
+          unit: 'mm', 
+          format: 'a4', 
+          orientation: 'portrait' 
+        }
+      };
+      
+      // Gerar e baixar o PDF
+      html2pdf().set(opt).from(printableArea).save()
+        .then(() => {
+          printableArea.innerHTML = ''; // Limpar após geração
+        })
+        .catch(err => {
+          console.error('Erro ao gerar PDF:', err);
+          alert('Ocorreu um erro ao gerar o PDF. Por favor, tente novamente.');
+          printableArea.innerHTML = '';
+        });
+    }
+    
+    // Imprimir sermão
+    function printSermon() {
+      const content = generatePrintableContent();
+      printableArea.innerHTML = content;
+      
+      setTimeout(() => {
+        window.print();
+        printableArea.innerHTML = '';
+      }, 500);
+    }
+    
+    // Exportar para Word (simulado - na realidade gera um HTML para copiar)
+    function exportToWord() {
+      const content = generatePrintableContent();
+      const blob = new Blob([content], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Sermão_${document.getElementById('title').value}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      alert('Para melhor formatação, cole este conteúdo no Word e use a opção "Manter apenas o texto"');
+    }
+    
+    // Gerar conteúdo para impressão/PDF/Word
+    function generatePrintableContent() {
+      const title = document.getElementById('title').value || 'Sem título';
+      const theme = document.getElementById('theme').value || 'Sem tema';
+      const bibleBook = document.getElementById('bibleBook').value || '';
+      const bibleChapter = document.getElementById('bibleChapter').value || '';
+      const bibleVerse = document.getElementById('bibleVerse').value || '';
+      const introduction = document.getElementById('introduction').value || '';
+      const conclusion = document.getElementById('conclusion').value || '';
+      const notes = document.getElementById('notes').value || '';
+      
+      // Coletar pontos
+      const points = [];
+      const pointElements = sermonPointsContainer.querySelectorAll('.point-item');
+      pointElements.forEach(point => {
+        const title = point.querySelector('.point-title').value || '';
+        const content = point.querySelector('.point-content').value || '';
+        if (title || content) {
+          points.push({ title, content });
+        }
+      });
+      
+      return `
+        <div class="pdf-template">
+          <div class="pdf-header">
+            <h1 class="pdf-title">${escapeHtml(title)}</h1>
+            <div class="pdf-subtitle">
+              <strong>Tema:</strong> ${escapeHtml(theme)} | 
+              <strong>Texto Bíblico:</strong> ${escapeHtml(bibleBook)} ${escapeHtml(bibleChapter)}:${escapeHtml(bibleVerse)}
+            </div>
+          </div>
+          
+          ${introduction ? `
+            <div class="pdf-section">
+              <h2 class="pdf-section-title">Introdução</h2>
+              <div>${formatTextForPrint(introduction)}</div>
+            </div>
+          ` : ''}
+          
+          ${points.map((point, index) => `
+            <div class="pdf-section">
+              <h3 class="pdf-point-title">${point.title ? escapeHtml(point.title) : `Ponto ${index + 1}`}</h3>
+              <div>${formatTextForPrint(point.content)}</div>
+            </div>
+          `).join('')}
+          
+          ${conclusion ? `
+            <div class="pdf-section">
+              <h2 class="pdf-section-title">Conclusão</h2>
+              <div>${formatTextForPrint(conclusion)}</div>
+            </div>
+          ` : ''}
+          
+          ${notes ? `
+            <div class="pdf-section">
+              <h2 class="pdf-section-title">Notas Adicionais</h2>
+              <div>${formatTextForPrint(notes)}</div>
+            </div>
+          ` : ''}
+          
+          <div class="pdf-footer">
+            Gerado por SermãoHelper Pro em ${new Date().toLocaleDateString('pt-BR')} - 
+            ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+          </div>
+        </div>
+      `;
+    }
+    
+    // Formatar texto para impressão (quebras de linha, etc.)
+    function formatTextForPrint(text) {
+      if (!text) return '';
+      return escapeHtml(text).replace(/\n/g, '<br>');
+    }
+    
+    // Escapar HTML para evitar problemas de segurança
+    function escapeHtml(unsafe) {
+      if (!unsafe) return '';
+      return unsafe
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+    
+    // Adicionar exemplo de sermão
+    function addExampleSermon() {
+      const exampleSermon = {
+        title: "A Importância da Fé",
+        theme: "Fé",
+        bibleText: "Hebreus 11:1",
+        introduction: "Hoje vamos explorar o que significa viver pela fé, conforme nos ensina a Palavra de Deus.",
+        points: [
+          {
+            title: "A Definição da Fé",
+            content: "A fé é a certeza das coisas que se esperam, a convicção de fatos que não se veem (Hb 11:1).\n\nA verdadeira fé vai além da mera crença intelectual."
+          },
+          {
+            title: "Exemplos de Fé",
+            content: "1. Abraão - Creu na promessa de Deus mesmo sem ver (Rm 4:18-21)\n2. Moisés - Preferiu sofrer com o povo de Deus a desfrutar dos prazeres do Egito (Hb 11:24-26)"
+          }
+        ],
+        conclusion: "Que possamos viver cada dia pela fé, confiando no Deus que é fiel e cumpre todas as suas promessas.",
+        notes: "Referências cruzadas:\n- Romanos 10:17 (A fé vem pelo ouvir)\n- Tiago 2:17 (A fé sem obras é morta)",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      
+      localStorage.setItem(`sermon_${Date.now()}`, JSON.stringify(exampleSermon));
+      loadSermons();
+    }
+    
+    // Event Listeners
+    newSermonBtn.addEventListener('click', newSermon);
+    startNewSermonBtn.addEventListener('click', newSermon);
+    saveSermonBtn.addEventListener('click', saveSermon);
+    deleteSermonBtn.addEventListener('click', deleteSermon);
+    addPointBtn.addEventListener('click', () => addPointToForm('', ''));
+    exportPdfBtn.addEventListener('click', exportToPdf);
+    printSermonBtn.addEventListener('click', printSermon);
+    exportWordBtn.addEventListener('click', exportToWord);
+    
+    mobileMenuBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+    });
+    
+    searchInput.addEventListener('input', (e) => {
+      loadSermons(e.target.value);
+    });
+    
+    // Impedir que o formulário seja submetido com Enter
+    sermonForm.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>
